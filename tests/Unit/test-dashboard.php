@@ -107,6 +107,43 @@ class Test_Dashboard extends TTT_TestCase {
 		( new \TheTribalPlugin\Dashboard() )->update();
 	}
 
+	public function dashboardForms() {
+		return [
+			'activate key'  => [ [ 'action' => 'ttt_activate_key', 'ttt_api_key' => 'X-1234567890' ] ],
+			'save settings' => [ [ 'action' => 'ttt_update_dashboard_user', 'ttt_publish_post' => 'auto', 'ttt_post_author' => '999' ] ],
+			'import'        => [ [ 'action' => 'ttt_force_import' ] ],
+			'clear log'     => [ [ 'action' => 'ttt_clear_logs' ] ],
+		];
+	}
+
+	/** @dataProvider dashboardForms */
+	public function test_no_form_does_anything_without_a_valid_nonce( $form ) {
+		\TheTribalPlugin\Logger::get_instance()->info( 'existing entry' );
+		wp_set_current_user( $this->adminId );
+		$before = [ $this->savedOptions(), $this->logContents() ];
+
+		foreach ( [ [], [ '_wpnonce' => 'bad' ], [ '_wpnonce' => wp_create_nonce( 'other' ) ] ] as $nonce ) {
+			$_POST = $_REQUEST = $form + $nonce;
+			$refused = false;
+			try {
+				( new \TheTribalPlugin\Dashboard() )->update();
+			} catch ( WPDieException $e ) {
+				$refused = true;
+			}
+			$this->assertTrue( $refused );
+		}
+
+		$this->assertSame( $before, [ $this->savedOptions(), $this->logContents() ] );
+		$this->assertCount( 0, $this->portalRequests );
+		$this->assertCount( 0, $this->importedPosts() );
+	}
+
+	private function savedOptions() {
+		return array_filter( wp_load_alloptions( true ), function ( $name ) {
+			return 0 === strpos( $name, 'ttt_' );
+		}, ARRAY_FILTER_USE_KEY );
+	}
+
 	/* ---------------------------------------------------------------- settings & log */
 
 	public function test_saving_settings_stores_publish_mode_and_author() {

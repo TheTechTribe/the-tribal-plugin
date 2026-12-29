@@ -136,7 +136,7 @@ class ImportPost
         // PHP time limit. Never shorten it (0 means unlimited).
         $timeLimit = (int) ini_get('max_execution_time');
         if( $timeLimit > 0 && $timeLimit < self::MIN_TIME_LIMIT && function_exists('set_time_limit') ) {
-            $raised = @set_time_limit(self::MIN_TIME_LIMIT);
+            $raised = @set_time_limit(self::MIN_TIME_LIMIT); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Slow image downloads need more time; only ever raises the limit.
             $logger->info('PHP time limit for this import', ['was' => $timeLimit, 'raised_to' => self::MIN_TIME_LIMIT, 'allowed_by_host' => (bool) $raised]);
         }
 
@@ -424,15 +424,13 @@ class ImportPost
         global $wpdb;
 
         $title = trim((string) $title);
-        $candidates = array_values(array_unique([
-            $title,
-            trim(wp_unslash(wp_filter_kses(wp_slash($title)))),
-        ]));
-        $placeholders = implode(',', array_fill(0, count($candidates), '%s'));
+        $filteredTitle = trim(wp_unslash(wp_filter_kses(wp_slash($title))));
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No WordPress function matches both forms, and posts created earlier in this import must be found.
         return (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_title IN ($placeholders) ORDER BY ID ASC LIMIT 1",
-            $candidates
+            "SELECT ID FROM {$wpdb->posts} WHERE post_title IN (%s, %s) ORDER BY ID ASC LIMIT 1",
+            $title,
+            $filteredTitle
         ));
     }
 

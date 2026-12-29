@@ -81,7 +81,7 @@ class Logger
 		$file = $this->file();
 		// Unwritable when e.g. created by the web server user and written from WP-CLI as another user.
 		if ( ! $file || ( file_exists( $file ) && ! wp_is_writable( $file ) ) ) {
-			error_log( 'The-Tribal-Plugin: ' . $line );
+			error_log( 'The-Tribal-Plugin: ' . $line ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Fallback when the plugin's own log can't be written; keys and emails are already masked.
 			return;
 		}
 

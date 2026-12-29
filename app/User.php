@@ -1,8 +1,6 @@
 <?php
 namespace TheTribalPlugin;
 
-use WP_User_Query;
-
 class User
 {
     /**
@@ -73,23 +71,4 @@ class User
 	{
 		return WPOptions::get_instance()->defaultAuthor();;
 	}
-	
-	public function getUserIdByApiKey()
-	{
-		$args = [
-			'meta_key' 	=> 'ttt_api_key_blog_post', 
-		];
-		
-		$userRes = false;
-
-		$user_query = new WP_User_Query( $args );
-
-		if ( ! empty( $user_query->get_results() ) ) {
-			$userResQuery = $user_query->get_results();
-			$userRes =  $userResQuery[0]->data;
-		}
-
-		return $userRes;
-	}
-    
 }

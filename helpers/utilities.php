@@ -144,6 +144,7 @@ function the_tribal_plugin_remove_in_db_options()
     global $wpdb;
     // Escape "_" (a LIKE wildcard) so only this plugin's "ttt_" options match, and delete through
     // delete_option() so the options cache (including persistent object caches) stays correct.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WordPress can't list options by prefix; runs once, on deactivation.
     $names = $wpdb->get_col( $wpdb->prepare(
         "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
         $wpdb->esc_like( 'ttt_' ) . '%'

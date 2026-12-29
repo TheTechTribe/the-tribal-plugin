@@ -95,7 +95,7 @@ class Dashboard
     
 	public function update()
 	{
-		if( $_POST )
+		if( $_POST ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checks that a form was sent; check_admin_referer() below runs before any value is read.
 		{
 			// check_admin_referer() already stops the page itself when the check fails, so this never runs.
 			//dead code, to be removed in future update
@@ -166,7 +166,7 @@ class Dashboard
 
 	private function forceImport($request)
 	{
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_force_import' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_force_import' ){
 			$arrReturnMsg['action'] = true;
 
 			Logger::get_instance()->info('Import triggered manually (form)', ['user_id' => get_current_user_id()]);
@@ -220,7 +220,7 @@ class Dashboard
 	private function updateSync($request)
 	{
 		
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_update_dashboard_user' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_update_dashboard_user' ){
 			$arrReturnMsg['action'] = true;
 			if(
 				isset($request['ttt_publish_post'])
@@ -263,7 +263,7 @@ class Dashboard
 
 	private function updateAPIKey($request)
 	{
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_activate_key' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_activate_key' ){
 			$arrReturnMsg['action'] = true;
 
 			if( ! isset($request['ttt_api_key']) || trim($request['ttt_api_key']) === '' ) {
