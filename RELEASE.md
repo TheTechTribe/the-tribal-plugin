@@ -13,7 +13,7 @@ One script does it all: `./release.sh`. Run it from the plugin folder, in bash o
 
 `dist/` is gitignored and rebuilt on every run.
 
-**What ships:** only an allowlist (`admin app assets helpers includes languages public index.php the-tribal-plugin.php uninstall.php README.txt LICENSE.txt`) plus a production `vendor/`. The script generates that `vendor/` with `composer install --no-dev` inside `dist/svn`. If you add a new top-level file or folder that must ship, add it to `SHIP=(...)` in `release.sh`.
+**What ships:** only an allowlist (`admin app assets helpers includes languages public index.php the-tribal-plugin.php uninstall.php README.txt LICENSE.txt composer.json composer.lock`) plus a production `vendor/`. The script generates that `vendor/` with `composer install --no-dev` inside `dist/svn`. If you add a new top-level file or folder that must ship, add it to `SHIP=(...)` in `release.sh`.
 
 `vendor/` is **not** in Git. For local development, run `composer install` in the plugin root.
 

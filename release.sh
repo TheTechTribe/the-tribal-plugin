@@ -26,6 +26,7 @@ SVN_WC="${SVN_WC:-$HOME/svn/the-tech-tribe-trunk}"
 SHIP=(
   admin app assets helpers includes languages public
   index.php the-tribal-plugin.php uninstall.php README.txt LICENSE.txt
+  composer.json composer.lock
 )
 
 # Every svn call goes through this wrapper:
@@ -74,9 +75,7 @@ for item in "${SHIP[@]}"; do
   [ -e "$item" ] || die "Expected '$item' is missing."
   cp -R "$item" "$DIST_SVN/"
 done
-cp composer.json composer.lock "$DIST_SVN/"
 composer install --working-dir="$DIST_SVN" --no-dev --optimize-autoloader --no-interaction --quiet
-rm -f "$DIST_SVN/composer.json" "$DIST_SVN/composer.lock"
 # Drop OS/editor junk that can hide inside shipped folders
 find "$DIST_SVN" -mindepth 1 \( -name '.*' -o -name '*~' -o -name '__MACOSX' \) -prune -exec rm -rf {} +
 echo "✅ dist/svn/: $(find "$DIST_SVN" -type f | wc -l) files"

@@ -1,9 +1,9 @@
 === The Tribal Plugin ===
 Contributors: nigelmoore1, allan.casilum
-Donate link: thetechtribe.com
+Donate link: https://thetechtribe.com
 Tags: techtribe, content, syndication
-Requires at least: 5.0
-Tested up to: 7.1
+Requires at least: 5.3
+Tested up to: 7.2
 Stable tag: 1.4.0
 Requires PHP: 7.0
 License: GPLv2 or later

@@ -14,7 +14,7 @@
  *
  * @wordpress-plugin
  * Plugin Name:       The Tribal Plugin
- * Plugin URI:        thetechtribe.com
+ * Plugin URI:        https://thetechtribe.com
  * Description:       This plugin is for members of The Tech Tribe to manage features such as Automated Blog Posting etc.
  * Version:           1.4.0
  * Author:            The Tech Tribe
