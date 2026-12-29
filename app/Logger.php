@@ -80,7 +80,7 @@ class Logger
 
 		$file = $this->file();
 		// Unwritable when e.g. created by the web server user and written from WP-CLI as another user.
-		if ( ! $file || ( file_exists( $file ) && ! is_writable( $file ) ) ) {
+		if ( ! $file || ( file_exists( $file ) && ! wp_is_writable( $file ) ) ) {
 			error_log( 'The-Tribal-Plugin: ' . $line );
 			return;
 		}
@@ -176,7 +176,7 @@ class Logger
 		$this->file = false;
 
 		$dir = $this->dir();
-		if ( ! $dir || ! wp_mkdir_p( $dir ) || ! is_writable( $dir ) ) {
+		if ( ! $dir || ! wp_mkdir_p( $dir ) || ! wp_is_writable( $dir ) ) {
 			return false;
 		}
 		$this->protect( $dir );
@@ -215,7 +215,7 @@ class Logger
 			return;
 		}
 		if ( file_exists( $file . '.1' ) ) {
-			unlink( $file . '.1' );
+			wp_delete_file( $file . '.1' );
 		}
 		file_put_contents( $file, '' );
 	}
@@ -229,10 +229,10 @@ class Logger
 		if ( $dir && is_dir( $dir ) ) {
 			foreach ( array_merge( (array) glob( $dir . '/*' ), [ $dir . '/.htaccess' ] ) as $path ) {
 				if ( is_file( $path ) ) {
-					unlink( $path );
+					wp_delete_file( $path );
 				}
 			}
-			rmdir( $dir );
+			$this->filesystem()->rmdir( $dir );
 		}
 		$this->file = null;
 
@@ -245,7 +245,7 @@ class Logger
 	public function download()
 	{
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( __( 'Only a site administrator can download the activity log. Please ask an administrator to do this for you.', 'the-tech-tribe' ), 403 );
+			wp_die( esc_html__( 'Only a site administrator can download the activity log. Please ask an administrator to do this for you.', 'the-tech-tribe' ), 403 );
 		}
 		check_admin_referer( 'ttt_download_log' );
 
@@ -254,7 +254,7 @@ class Logger
 		nocache_headers();
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="the-tribal-plugin-' . gmdate( 'Ymd-His' ) . '.log"' );
-		echo $content;
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain text file download, never shown as HTML; escaping would corrupt the log.
 		exit;
 	}
 
@@ -298,14 +298,22 @@ class Logger
 		}
 	}
 
+	/**
+	 * Direct file access. WP_Filesystem() may need FTP details, which cron can't provide.
+	 */
+	private function filesystem()
+	{
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+
+		return new \WP_Filesystem_Direct( null );
+	}
+
 	private function rotate( $file )
 	{
 		clearstatcache( true, $file );
 		if ( file_exists( $file ) && filesize( $file ) > self::MAX_BYTES ) {
-			if ( file_exists( $file . '.1' ) ) {
-				unlink( $file . '.1' );
-			}
-			rename( $file, $file . '.1' );
+			$this->filesystem()->move( $file, $file . '.1', true );
 		}
 	}
 
@@ -322,7 +330,11 @@ class Logger
 		}
 
 		foreach ( $legacy as $path ) {
-			if ( file_exists( $path ) && unlink( $path ) && $this->file ) {
+			if ( ! file_exists( $path ) ) {
+				continue;
+			}
+			wp_delete_file( $path ); // returns nothing before WordPress 6.7
+			if ( ! file_exists( $path ) && $this->file ) {
 				$this->info( 'Removed legacy log file', ['path' => $path] );
 			}
 		}

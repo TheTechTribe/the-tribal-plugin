@@ -100,7 +100,7 @@ class DownloadImage
             return false;
         }
 
-        $mirror = wp_upload_bits( basename( (string) wp_parse_url( $image, PHP_URL_PATH ) ), '', wp_remote_retrieve_body( $get ) );
+        $mirror = wp_upload_bits( basename( (string) wp_parse_url( $image, PHP_URL_PATH ) ), null, wp_remote_retrieve_body( $get ) );
 
         if ( ! empty( $mirror['error'] ) ) {
             $logger->error('wp_upload_bits failed', ['url' => $image, 'error' => $mirror['error']]);

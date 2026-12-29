@@ -100,11 +100,11 @@ class Dashboard
 			// check_admin_referer() already stops the page itself when the check fails, so this never runs.
 			//dead code, to be removed in future update
 			if ( ! check_admin_referer( 'ttt_client_update_plugin' ) ) {
-				wp_die( __( 'This page has been open for a while. Please go back, reload the page and try again.', 'the-tech-tribe' ) );
+				wp_die( esc_html__( 'This page has been open for a while. Please go back, reload the page and try again.', 'the-tech-tribe' ) );
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_die( __( 'Only a site administrator can change these settings. Please ask an administrator to do this for you.', 'the-tech-tribe' ) );
+				wp_die( esc_html__( 'Only a site administrator can change these settings. Please ask an administrator to do this for you.', 'the-tech-tribe' ) );
 			}
 
 			Logger::get_instance()->captureFatalErrors();

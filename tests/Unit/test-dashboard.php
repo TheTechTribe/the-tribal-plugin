@@ -201,4 +201,43 @@ class Test_Dashboard extends TTT_TestCase {
 		$this->assertStringContainsString( 'Inactive', $html );
 		$this->assertStringContainsString( '<b>Last check:</b> ' . esc_html( $this->verbage( 'domain', 'error' )['msg'] ), $html );
 	}
+
+	public function test_import_tab_shows_saved_times_exactly_as_saved_in_site_time() {
+		update_option( 'timezone_string', 'America/New_York' );
+		$lastChecked      = '2026/07/04 21:05:09';
+		$lastDownload     = '2026/12/25 00:30:00';
+		$nextScheduleCron = '';
+
+		ob_start();
+		include tttc_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( '<span class="last-check">04 July 2026 09:05 PM</span>', $html );
+		$this->assertStringContainsString( '<span class="last-success-import">25 December 2026 12:30 AM</span>', $html );
+
+		$lastChecked = $lastDownload = false;
+		ob_start();
+		include tttc_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( '<span class="last-check"></span>', $html );
+		$this->assertStringContainsString( '<span class="last-success-import"></span>', $html );
+	}
+
+	public function test_settings_tab_shows_author_names_untranslated_and_escaped() {
+		add_filter( 'gettext', function ( $translated, $text ) {
+			return 'Editor' === $text ? 'TRANSLATED' : $translated;
+		}, 10, 2 );
+		$publishPosts  = 'manual';
+		$defaultAuthor = 1;
+		$users         = [ (object) [ 'ID' => 1, 'display_name' => 'Editor' ], (object) [ 'ID' => 2, 'display_name' => 'A <b>B</b>' ] ];
+
+		ob_start();
+		include tttc_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'Editor', $html );
+		$this->assertStringNotContainsString( 'TRANSLATED', $html );
+		$this->assertStringContainsString( 'A &lt;b&gt;B&lt;/b&gt;', $html );
+	}
 }

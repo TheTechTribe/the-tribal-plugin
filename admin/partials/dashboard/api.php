@@ -1,4 +1,5 @@
-<form action="<?php echo admin_url('admin.php?page=the-tribal-plugin#api-key');?>" method="post" class="dashboard-form">
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
+<form action="<?php echo esc_url( admin_url( 'admin.php?page=the-tribal-plugin#api-key' ) );?>" method="post" class="dashboard-form">
     <div class="mb-3">
         <label class="form-label">API Key</label>
         <input type="password" class="form-control" name="ttt_api_key" value="" placeholder="<?php echo esc_attr( $apiKey ? 'A key is saved. Paste a new key to re-activate.' : 'Paste your API key here' ); ?>">

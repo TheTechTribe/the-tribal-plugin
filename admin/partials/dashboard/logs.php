@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly
+}
 $tttLogger  = \TheTribalPlugin\Logger::get_instance();
 $tttLogFile = $tttLogger->file();
 ?>
