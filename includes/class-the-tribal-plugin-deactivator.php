@@ -31,7 +31,7 @@ class The_Tribal_Plugin_Deactivator {
 	 * @since    1.0.0
 	 */
 	public static function deactivate() {
-		tttRemoveInDbOptions();
+		the_tribal_plugin_remove_in_db_options();
 	}
 
 }

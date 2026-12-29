@@ -73,9 +73,9 @@ class The_Tribal_Plugin_Admin {
 		 * class.
 		 */
 
-		if( tttAllowedAdminAssetInclude() ){
+		if( the_tribal_plugin_allowed_admin_asset_include() ){
 			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/the-tribal-plugin-admin.css', array(), $this->version, 'all' );
-			wp_enqueue_style( $this->plugin_name . '-bootstrap-5-iso', tttc_get_plugin_dir_url() . 'assets/css/bootstrap-iso-v5.3.3.min.css', array(), '5.3.3', 'all' );
+			wp_enqueue_style( $this->plugin_name . '-bootstrap-5-iso', the_tribal_plugin_get_plugin_dir_url() . 'assets/css/bootstrap-iso-v5.3.3.min.css', array(), '5.3.3', 'all' );
 		}
 
 	}
@@ -98,12 +98,12 @@ class The_Tribal_Plugin_Admin {
 		 * between the defined hooks and the functions defined in this
 		 * class.
 		 */
-		if( tttAllowedAdminAssetInclude() ){
+		if( the_tribal_plugin_allowed_admin_asset_include() ){
 			wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/the-tribal-plugin-admin.js', array( 'jquery' ), $this->version, false );
-			wp_enqueue_script( $this->plugin_name . '-bootstrap-5-iso', tttc_get_plugin_dir_url() . 'assets/js/bootstrap-v5.3.2.bundle.min.js', array( 'jquery' ), '5.3.2', false );
+			wp_enqueue_script( $this->plugin_name . '-bootstrap-5-iso', the_tribal_plugin_get_plugin_dir_url() . 'assets/js/bootstrap-v5.3.2.bundle.min.js', array( 'jquery' ), '5.3.2', false );
 			wp_localize_script( $this->plugin_name, 'ttt_admin_ajax_object',
 				[
-					'plugin_url' => tttc_get_plugin_dir_url(),
+					'plugin_url' => the_tribal_plugin_get_plugin_dir_url(),
 					'ajax_url' => admin_url( 'admin-ajax.php' ),
 					'import_nonce' => wp_create_nonce( 'ttt_import_post_nonce' )
 				]

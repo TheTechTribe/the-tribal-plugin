@@ -10,7 +10,7 @@ class Test_Lifecycle extends TTT_TestCase {
 	public function test_activation_schedules_the_daily_import() {
 		wp_clear_scheduled_hook( 'ttt_user_cron_hook' );
 
-		activate_the_tribal_plugin();
+		the_tribal_plugin_activate();
 
 		$this->assertNotFalse( wp_next_scheduled( 'ttt_user_cron_hook' ) );
 		$this->assertSame( 'daily', wp_get_schedule( 'ttt_user_cron_hook' ) );
@@ -28,10 +28,10 @@ class Test_Lifecycle extends TTT_TestCase {
 	 * (sites with a persistent object cache would otherwise keep the deleted values).
 	 */
 	public function test_deactivation_unschedules_the_import_and_removes_plugin_data_and_logs() {
-		activate_the_tribal_plugin();
+		the_tribal_plugin_activate();
 		\TheTribalPlugin\Logger::get_instance()->info( 'x' );
 
-		deactivate_the_tribal_plugin();
+		the_tribal_plugin_deactivate();
 
 		$this->assertFalse( wp_next_scheduled( 'ttt_user_cron_hook' ) );
 		$this->assertFalse( get_option( 'ttt_api_key_blog_post' ) );
@@ -42,7 +42,7 @@ class Test_Lifecycle extends TTT_TestCase {
 	public function test_deactivation_does_not_delete_other_plugins_options() {
 		update_option( 'tttx_unrelated_plugin_option', 'keep me' );
 
-		deactivate_the_tribal_plugin();
+		the_tribal_plugin_deactivate();
 		wp_cache_flush();
 
 		$this->assertSame( 'keep me', get_option( 'tttx_unrelated_plugin_option' ) );
@@ -56,7 +56,7 @@ class Test_Lifecycle extends TTT_TestCase {
 		$next = time() + HOUR_IN_SECONDS;
 		wp_schedule_event( $next, 'daily', 'ttt_user_cron_hook' );
 
-		$shown = tttGetNextCronTimeDate();
+		$shown = the_tribal_plugin_get_next_cron_time_date();
 
 		$this->assertSame( 'UTC', date_default_timezone_get(), 'WordPress requires PHP default timezone to stay UTC' );
 		$this->assertSame( wp_date( 'd F Y h:i A', $next ), $shown );
@@ -69,6 +69,6 @@ class Test_Lifecycle extends TTT_TestCase {
 		wp_schedule_single_event( $later, 'ttt_user_cron_hook' );
 		wp_schedule_single_event( $soon, 'ttt_user_cron_hook' );
 
-		$this->assertSame( wp_date( 'd F Y h:i A', $soon ), tttGetNextCronTimeDate() );
+		$this->assertSame( wp_date( 'd F Y h:i A', $soon ), the_tribal_plugin_get_next_cron_time_date() );
 	}
 }

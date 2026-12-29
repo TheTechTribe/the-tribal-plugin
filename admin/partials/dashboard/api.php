@@ -8,11 +8,11 @@
                 <div class="row">
                     <div class="col-md-1">STATUS: </div>
                     <div class="col-md-11">
-                        <?php if(!tttIsKeyActive()) : ?>
+                        <?php if(!the_tribal_plugin_is_key_active()) : ?>
                             <span style="color:red;font-weight:bold;">Inactive</span> (Please grab your API key <a href="https://portal.thetechtribe.com/my-tribe-membership" target="_blank">from here</a>)
-                            <?php $tttLastVerifyError = tttLastVerifyError(); ?>
-                            <?php if ( $tttLastVerifyError ) : ?>
-                                <div class="ttt-inactive-reason"><b>Last check:</b> <?php echo esc_html( $tttLastVerifyError ); ?></div>
+                            <?php $the_tribal_plugin_last_verify_error = the_tribal_plugin_last_verify_error(); ?>
+                            <?php if ( $the_tribal_plugin_last_verify_error ) : ?>
+                                <div class="ttt-inactive-reason"><b>Last check:</b> <?php echo esc_html( $the_tribal_plugin_last_verify_error ); ?></div>
                             <?php endif; ?>
                         <?php else: ?>
                             <span style="color:green;font-weight:bold;">Active</span> (You're good to go!)

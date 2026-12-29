@@ -54,7 +54,7 @@ class WPMenu
             'manage_options',
             'the-tribal-plugin',
             [new Dashboard, 'init'],
-            tttc_get_plugin_dir_url() . '/assets/images/dashicons/logo-white.png',
+            the_tribal_plugin_get_plugin_dir_url() . '/assets/images/dashicons/logo-white.png',
             6
         );
     }

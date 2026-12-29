@@ -17,7 +17,7 @@ class Test_Dashboard extends TTT_TestCase {
 
 		$this->assertSame( 'success', $result['code'] );
 		$this->assertSame( $this->verbage( 'api', 'success' )['header'], $result['msg-header'] );
-		$this->assertTrue( tttIsKeyActive() );
+		$this->assertTrue( the_tribal_plugin_is_key_active() );
 		$this->assertSame( 'NEWKEY-abcdef0123456789', get_option( 'ttt_api_key_blog_post' ) );
 		$this->assertSame( site_url(), get_option( 'ttt_domain_registered_blog_post' ) );
 	}
@@ -51,8 +51,8 @@ class Test_Dashboard extends TTT_TestCase {
 		} else {
 			$this->assertSame( $expected, $result['msg-header'] );
 		}
-		$this->assertFalse( tttIsKeyActive() );
-		$this->assertSame( $result['msg'], tttLastVerifyError(), 'The reason must be stored for the "Inactive" status' );
+		$this->assertFalse( the_tribal_plugin_is_key_active() );
+		$this->assertSame( $result['msg'], the_tribal_plugin_last_verify_error(), 'The reason must be stored for the "Inactive" status' );
 	}
 
 	public function test_activating_with_an_empty_box_explains_what_to_do_and_changes_nothing() {
@@ -65,7 +65,7 @@ class Test_Dashboard extends TTT_TestCase {
 		$this->assertSame( $this->verbage( 'api', 'empty' )['header'], $result['msg-header'] );
 		$this->assertSame( $this->verbage( 'api', 'empty' )['msg'], $result['msg'] );
 		$this->assertCount( $requestsBefore, $this->portalRequests, 'No portal request for an empty key' );
-		$this->assertTrue( tttIsKeyActive(), 'An empty submit must not deactivate a working key' );
+		$this->assertTrue( the_tribal_plugin_is_key_active(), 'An empty submit must not deactivate a working key' );
 		$this->assertSame( self::$API_KEY, get_option( 'ttt_api_key_blog_post' ), 'The saved key must be kept' );
 		$this->assertStringContainsString( 'API key activation skipped: the API key box was empty', $this->logContents() );
 	}
@@ -195,7 +195,7 @@ class Test_Dashboard extends TTT_TestCase {
 		// Dashboard::init() uses require_once, so the full page renders only once per test run.
 		$apiKey = get_option( 'ttt_api_key_blog_post' );
 		ob_start();
-		include tttc_get_plugin_dir() . 'admin/partials/dashboard/api.php';
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/api.php';
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( 'Inactive', $html );
@@ -209,7 +209,7 @@ class Test_Dashboard extends TTT_TestCase {
 		$nextScheduleCron = '';
 
 		ob_start();
-		include tttc_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/import.php';
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( '<span class="last-check">04 July 2026 09:05 PM</span>', $html );
@@ -217,7 +217,7 @@ class Test_Dashboard extends TTT_TestCase {
 
 		$lastChecked = $lastDownload = false;
 		ob_start();
-		include tttc_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/import.php';
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( '<span class="last-check"></span>', $html );
@@ -233,7 +233,7 @@ class Test_Dashboard extends TTT_TestCase {
 		$users         = [ (object) [ 'ID' => 1, 'display_name' => 'Editor' ], (object) [ 'ID' => 2, 'display_name' => 'A <b>B</b>' ] ];
 
 		ob_start();
-		include tttc_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( 'Editor', $html );

@@ -3,42 +3,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-define('TTT_LOG_FILE_NAME', 'The-Tribal-Plugin.log');
+define('THE_TRIBAL_PLUGIN_LOG_FILE_NAME', 'The-Tribal-Plugin.log');
 
-if(!function_exists('ttt_str_contains')){
-    function ttt_str_contains($haystack, $needle) {
+if(!function_exists('the_tribal_plugin_str_contains')){
+    function the_tribal_plugin_str_contains($haystack, $needle) {
         return $needle !== '' && mb_strpos($haystack, $needle) !== false;
     }
 }
 
-if(!function_exists('ttt_ensure_response_api')){
-    function ttt_ensure_response_api($msg = '', $code = true, $meta = [])
-    {
-        $args = [
-            'msg'   => $msg,
-            'code'  => $code,
-            'meta' => $meta
-        ];
-            
-        return rest_ensure_response($args);
-    }
-}
-
-if(!function_exists('ttt_dd')){
-    function ttt_dd($arr = [], $exit = false)
-    {
-        if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
-            return;
-        }
-        echo '<pre>';
-        print_r($arr);
-        echo '</pre>';
-        if($exit) exit();
-    }
-}
-
-if(!function_exists('tttResetDownloadStatusStartEnd')){
-    function tttResetDownloadStatusStartEnd()
+if(!function_exists('the_tribal_plugin_reset_download_status_start_end')){
+    function the_tribal_plugin_reset_download_status_start_end()
     {
         \TheTribalPlugin\HealthStatus::get_instance()->importJobEnd([
             'action' => 'd',
@@ -49,8 +23,8 @@ if(!function_exists('tttResetDownloadStatusStartEnd')){
     }
 }
 
-if(!function_exists('tttIsKeyActive')){
-    function tttIsKeyActive()
+if(!function_exists('the_tribal_plugin_is_key_active')){
+    function the_tribal_plugin_is_key_active()
     {
         $isActive = \TheTribalPlugin\HealthStatus::get_instance()->isActive([
             'action' => 'r',
@@ -64,8 +38,8 @@ if(!function_exists('tttIsKeyActive')){
     }
 }
 
-if(!function_exists('tttSetKeyActive')){
-    function tttSetKeyActive($active = 0)
+if(!function_exists('the_tribal_plugin_set_key_active')){
+    function the_tribal_plugin_set_key_active($active = 0)
     {
         \TheTribalPlugin\HealthStatus::get_instance()->isActive([
             'action' => 'u',
@@ -77,7 +51,7 @@ if(!function_exists('tttSetKeyActive')){
 /**
  * Soonest scheduled run of a cron hook (Unix timestamp), or false.
  */
-function tttGetNextCronTime( $cron_name ){
+function the_tribal_plugin_get_next_cron_time( $cron_name ){
 	return wp_next_scheduled( $cron_name );
 }
 
@@ -85,12 +59,12 @@ function tttGetNextCronTime( $cron_name ){
  * Next scheduled import in the site's timezone. Uses wp_date() so PHP's default
  * timezone (which WordPress requires to stay UTC) is never changed.
  */
-function tttGetNextCronTimeDate() {
-    $nextSchedule = tttGetNextCronTime('ttt_user_cron_hook');
+function the_tribal_plugin_get_next_cron_time_date() {
+    $nextSchedule = the_tribal_plugin_get_next_cron_time('ttt_user_cron_hook');
     return ($nextSchedule) ? wp_date('d F Y h:i A', $nextSchedule) : '';
 }
 
-function tttStartImport()
+function the_tribal_plugin_start_import()
 {
     \TheTribalPlugin\HealthStatus::get_instance()->importJobStart([
         'action' => 'u',
@@ -98,7 +72,7 @@ function tttStartImport()
     ]);
 }
 
-function tttEndImport()
+function the_tribal_plugin_end_import()
 {
     \TheTribalPlugin\HealthStatus::get_instance()->importJobEnd([
         'action' => 'u',
@@ -106,7 +80,7 @@ function tttEndImport()
     ]);
 }
 
-function tttLastDownload()
+function the_tribal_plugin_last_download()
 {
     \TheTribalPlugin\HealthStatus::get_instance()->lastDownload([
         'action' => 'u',
@@ -114,7 +88,7 @@ function tttLastDownload()
     ]);
 }
 
-function tttLastChecked()
+function the_tribal_plugin_last_checked()
 {
     \TheTribalPlugin\HealthStatus::get_instance()->lastChecked([
         'action' => 'u',
@@ -122,7 +96,7 @@ function tttLastChecked()
     ]);
 }
 
-function tttLastCheckedStatus($code, $msg)
+function the_tribal_plugin_last_checked_status($code, $msg)
 {
     \TheTribalPlugin\HealthStatus::get_instance()->lastCheckedStatus([
         'action' => 'u',
@@ -130,7 +104,7 @@ function tttLastCheckedStatus($code, $msg)
     ]);
 }
 
-function tttLogReturn($ret = [])
+function the_tribal_plugin_log_return($ret = [])
 {
     \TheTribalPlugin\HealthStatus::get_instance()->importLogReturnPost([
         'action' => 'u',
@@ -138,7 +112,7 @@ function tttLogReturn($ret = [])
     ]);
 }
 
-function tttImportJobVia($via)
+function the_tribal_plugin_import_job_via($via)
 {
     \TheTribalPlugin\HealthStatus::get_instance()->importJobVia([
         'action' => 'u',
@@ -146,7 +120,7 @@ function tttImportJobVia($via)
     ]);
 }
 
-function tttVerifyChecked($code, $msg)
+function the_tribal_plugin_verify_checked($code, $msg)
 {
     \TheTribalPlugin\HealthStatus::get_instance()->verifyChecked([
         'action' => 'u',
@@ -157,7 +131,7 @@ function tttVerifyChecked($code, $msg)
 /**
  * Why the key is not active, from the last check (activation or import), or '' if unknown.
  */
-function tttLastVerifyError()
+function the_tribal_plugin_last_verify_error()
 {
     $last = (string) \TheTribalPlugin\HealthStatus::get_instance()->verifyChecked();
     $parts = explode(' : ', $last, 2);
@@ -165,7 +139,7 @@ function tttLastVerifyError()
     return ( count($parts) === 2 && $parts[0] === 'error' ) ? $parts[1] : '';
 }
 
-function tttRemoveInDbOptions()
+function the_tribal_plugin_remove_in_db_options()
 {
     global $wpdb;
     // Escape "_" (a LIKE wildcard) so only this plugin's "ttt_" options match, and delete through
@@ -179,7 +153,7 @@ function tttRemoveInDbOptions()
     }
 }
 
-function tttInitCronJob()
+function the_tribal_plugin_init_cron_job()
 {
     if ( ! wp_next_scheduled( 'ttt_user_cron_hook' ) ) {
 		$scheduled = wp_schedule_event( time(), 'daily', 'ttt_user_cron_hook' );
@@ -190,7 +164,7 @@ function tttInitCronJob()
 	}
 }
 
-function tttRemoveCronJob()
+function the_tribal_plugin_remove_cron_job()
 {
     $timestamp = wp_next_scheduled( 'ttt_user_cron_hook' );
     wp_unschedule_event( $timestamp, 'ttt_user_cron_hook' );
@@ -198,45 +172,25 @@ function tttRemoveCronJob()
 	wp_clear_scheduled_hook( 'ttt_user_cron_hook' );
 }
 
-function tttThrowTimeOutError($msg)
-{
-    if(ttt_str_contains($msg, 'cURL error 28')) {
-        $ret = \TheTribalPlugin\StatusVerbage::get_instance()->get('general_error');
-        return $ret['timeout'];
-    }
-    return false;
-}
-
-function tttThrowGeneralErrorMsg()
+function the_tribal_plugin_throw_general_error_msg()
 {
     $general = \TheTribalPlugin\StatusVerbage::get_instance()->get('general_error');
     return $general['error'];
 }
 
-function tttGetAPIVerbage()
+function the_tribal_plugin_get_api_verbage()
 {
     return \TheTribalPlugin\StatusVerbage::get_instance()->get('api');
 }
 
 /**
- * Kept for backward compatibility; logging goes through \TheTribalPlugin\Logger.
+ * Deletes the log folder and any legacy log files (THE_TRIBAL_PLUGIN_LOG_FILE_NAME) from older versions.
  */
-function tttCustomLogs($log) {
-    if(is_scalar($log)) {
-        \TheTribalPlugin\Logger::get_instance()->info((string) $log);
-    } else {
-        \TheTribalPlugin\Logger::get_instance()->info('data', ['data' => $log]);
-    }
-}
-
-/**
- * Deletes the log folder and any legacy log files (TTT_LOG_FILE_NAME) from older versions.
- */
-function tttCustomLogsDelete() {
+function the_tribal_plugin_custom_logs_delete() {
     \TheTribalPlugin\Logger::get_instance()->deleteAll();
 }
 
-function tttAllowedAdminAssetInclude()
+function the_tribal_plugin_allowed_admin_asset_include()
 {
     $currentScreen = get_current_screen();
     $arrAllowedPage = ['toplevel_page_the-tribal-plugin'];
@@ -245,23 +199,4 @@ function tttAllowedAdminAssetInclude()
         return true;
     }
 
-}
-
-function tttGetTheUserIp() 
-{
-    $ip = '';
-    if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-        //check ip from share internet
-        $ip = $_SERVER['HTTP_CLIENT_IP'];
-    } elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-        //to check ip is pass from proxy
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    } else {
-        $ip = $_SERVER['REMOTE_ADDR'];
-    }
-    // Validate IP address - fall back to REMOTE_ADDR if invalid
-    if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
-    }
-    return apply_filters( 'ttt_wp_get_ip', $ip );
 }

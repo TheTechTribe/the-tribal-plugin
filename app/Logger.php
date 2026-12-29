@@ -324,9 +324,9 @@ class Logger
 	private function deleteLegacyFiles()
 	{
 		$upload  = wp_upload_dir( null, false );
-		$legacy  = [ ABSPATH . '../logs/' . TTT_LOG_FILE_NAME ];
+		$legacy  = [ ABSPATH . '../logs/' . THE_TRIBAL_PLUGIN_LOG_FILE_NAME ];
 		if ( ! empty( $upload['basedir'] ) ) {
-			$legacy[] = $upload['basedir'] . '/' . TTT_LOG_FILE_NAME;
+			$legacy[] = $upload['basedir'] . '/' . THE_TRIBAL_PLUGIN_LOG_FILE_NAME;
 		}
 
 		foreach ( $legacy as $path ) {

@@ -152,9 +152,9 @@ class Test_Import extends TTT_TestCase {
 		} else {
 			$this->assertSame( $expected, $result['msg-header'] );
 		}
-		$this->assertSame( $keyStaysActive, tttIsKeyActive(), $keyStaysActive ? 'Key must stay active' : 'Key must be marked inactive' );
+		$this->assertSame( $keyStaysActive, the_tribal_plugin_is_key_active(), $keyStaysActive ? 'Key must stay active' : 'Key must be marked inactive' );
 		if ( ! $keyStaysActive ) {
-			$this->assertSame( $result['msg'], tttLastVerifyError(), 'The reason must be stored for the "Inactive" status' );
+			$this->assertSame( $result['msg'], the_tribal_plugin_last_verify_error(), 'The reason must be stored for the "Inactive" status' );
 		}
 		$this->assertNotEmpty( get_option( 'ttt_client_last_checked' ), 'Last check must be recorded even on errors' );
 	}

@@ -107,7 +107,7 @@ class Test_Logger extends TTT_TestCase {
 	}
 
 	public function test_removes_legacy_log_files_when_the_new_log_is_created() {
-		$legacy = $this->uploadDir . '/' . TTT_LOG_FILE_NAME;
+		$legacy = $this->uploadDir . '/' . THE_TRIBAL_PLUGIN_LOG_FILE_NAME;
 		file_put_contents( $legacy, 'old log with secrets' );
 
 		$this->logger()->info( 'first entry' );
@@ -118,7 +118,7 @@ class Test_Logger extends TTT_TestCase {
 
 	public function test_delete_all_removes_the_folder_and_legacy_files() {
 		$this->logger()->info( 'x' );
-		$legacy = $this->uploadDir . '/' . TTT_LOG_FILE_NAME;
+		$legacy = $this->uploadDir . '/' . THE_TRIBAL_PLUGIN_LOG_FILE_NAME;
 		file_put_contents( $legacy, 'old' );
 
 		$this->logger()->deleteAll();
