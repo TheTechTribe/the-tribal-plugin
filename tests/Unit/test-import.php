@@ -256,7 +256,8 @@ class Test_Import extends TTT_TestCase {
 			$this->runImport();
 
 			$saved = get_posts( [ 'title' => "Embed via $who", 'post_status' => 'any' ] )[0]->post_content;
-			$this->assertStringContainsString( '<iframe src="https://www.youtube.com/embed/abc123"', $saved, "Embeds must be kept ($who)" );
+			// WordPress 7.2+ sorts the attributes, so src is not always the first one.
+			$this->assertMatchesRegularExpression( '~<iframe\s(?:[^>]*\s)?src="https://www\.youtube\.com/embed/abc123"~', $saved, "Embeds must be kept ($who)" );
 			$this->assertStringNotContainsString( '<script', $saved, "Scripts must be removed ($who)" );
 		}
 	}
