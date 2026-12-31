@@ -61,7 +61,7 @@ class The_Tribal_Plugin {
 	 * Define the core functionality of the plugin.
 	 *
 	 * Set the plugin name and the plugin version that can be used throughout the plugin.
-	 * Load the dependencies, define the locale, and set the hooks for the admin area and
+	 * Load the dependencies and set the hooks for the admin area and
 	 * the public-facing side of the site.
 	 *
 	 * @since    1.0.0
@@ -75,7 +75,6 @@ class The_Tribal_Plugin {
 		$this->plugin_name = 'the-tribal-plugin';
 
 		$this->load_dependencies();
-		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
 
@@ -87,7 +86,6 @@ class The_Tribal_Plugin {
 	 * Include the following files that make up the plugin:
 	 *
 	 * - The_Tribal_Plugin_Loader. Orchestrates the hooks of the plugin.
-	 * - The_Tribal_Plugin_i18n. Defines internationalization functionality.
 	 * - The_Tribal_Plugin_Admin. Defines all hooks for the admin area.
 	 * - The_Tribal_Plugin_Public. Defines all hooks for the public side of the site.
 	 *
@@ -106,12 +104,6 @@ class The_Tribal_Plugin {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-the-tribal-plugin-loader.php';
 
 		/**
-		 * The class responsible for defining internationalization functionality
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-the-tribal-plugin-i18n.php';
-
-		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-the-tribal-plugin-admin.php';
@@ -123,23 +115,6 @@ class The_Tribal_Plugin {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-the-tribal-plugin-public.php';
 
 		$this->loader = new The_Tribal_Plugin_Loader();
-
-	}
-
-	/**
-	 * Define the locale for this plugin for internationalization.
-	 *
-	 * Uses the The_Tribal_Plugin_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function set_locale() {
-
-		$plugin_i18n = new The_Tribal_Plugin_i18n();
-
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
 
 	}
 

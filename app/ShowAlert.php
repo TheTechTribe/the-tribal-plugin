@@ -51,7 +51,7 @@ class ShowAlert
          
         $args = wp_parse_args( $args, $defaults );
 
-        $template = tttc_get_plugin_dir() . 'admin/partials/alerts/alert.php';
+        $template = the_tribal_plugin_get_plugin_dir() . 'admin/partials/alerts/alert.php';
 
         if ( is_file( $template ) ) {
             require_once $template;

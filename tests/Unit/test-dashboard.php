@@ -17,7 +17,7 @@ class Test_Dashboard extends TTT_TestCase {
 
 		$this->assertSame( 'success', $result['code'] );
 		$this->assertSame( $this->verbage( 'api', 'success' )['header'], $result['msg-header'] );
-		$this->assertTrue( tttIsKeyActive() );
+		$this->assertTrue( the_tribal_plugin_is_key_active() );
 		$this->assertSame( 'NEWKEY-abcdef0123456789', get_option( 'ttt_api_key_blog_post' ) );
 		$this->assertSame( site_url(), get_option( 'ttt_domain_registered_blog_post' ) );
 	}
@@ -51,8 +51,8 @@ class Test_Dashboard extends TTT_TestCase {
 		} else {
 			$this->assertSame( $expected, $result['msg-header'] );
 		}
-		$this->assertFalse( tttIsKeyActive() );
-		$this->assertSame( $result['msg'], tttLastVerifyError(), 'The reason must be stored for the "Inactive" status' );
+		$this->assertFalse( the_tribal_plugin_is_key_active() );
+		$this->assertSame( $result['msg'], the_tribal_plugin_last_verify_error(), 'The reason must be stored for the "Inactive" status' );
 	}
 
 	public function test_activating_with_an_empty_box_explains_what_to_do_and_changes_nothing() {
@@ -65,7 +65,7 @@ class Test_Dashboard extends TTT_TestCase {
 		$this->assertSame( $this->verbage( 'api', 'empty' )['header'], $result['msg-header'] );
 		$this->assertSame( $this->verbage( 'api', 'empty' )['msg'], $result['msg'] );
 		$this->assertCount( $requestsBefore, $this->portalRequests, 'No portal request for an empty key' );
-		$this->assertTrue( tttIsKeyActive(), 'An empty submit must not deactivate a working key' );
+		$this->assertTrue( the_tribal_plugin_is_key_active(), 'An empty submit must not deactivate a working key' );
 		$this->assertSame( self::$API_KEY, get_option( 'ttt_api_key_blog_post' ), 'The saved key must be kept' );
 		$this->assertStringContainsString( 'API key activation skipped: the API key box was empty', $this->logContents() );
 	}
@@ -105,6 +105,43 @@ class Test_Dashboard extends TTT_TestCase {
 
 		$this->expectException( WPDieException::class );
 		( new \TheTribalPlugin\Dashboard() )->update();
+	}
+
+	public function dashboardForms() {
+		return [
+			'activate key'  => [ [ 'action' => 'ttt_activate_key', 'ttt_api_key' => 'X-1234567890' ] ],
+			'save settings' => [ [ 'action' => 'ttt_update_dashboard_user', 'ttt_publish_post' => 'auto', 'ttt_post_author' => '999' ] ],
+			'import'        => [ [ 'action' => 'ttt_force_import' ] ],
+			'clear log'     => [ [ 'action' => 'ttt_clear_logs' ] ],
+		];
+	}
+
+	/** @dataProvider dashboardForms */
+	public function test_no_form_does_anything_without_a_valid_nonce( $form ) {
+		\TheTribalPlugin\Logger::get_instance()->info( 'existing entry' );
+		wp_set_current_user( $this->adminId );
+		$before = [ $this->savedOptions(), $this->logContents() ];
+
+		foreach ( [ [], [ '_wpnonce' => 'bad' ], [ '_wpnonce' => wp_create_nonce( 'other' ) ] ] as $nonce ) {
+			$_POST = $_REQUEST = $form + $nonce;
+			$refused = false;
+			try {
+				( new \TheTribalPlugin\Dashboard() )->update();
+			} catch ( WPDieException $e ) {
+				$refused = true;
+			}
+			$this->assertTrue( $refused );
+		}
+
+		$this->assertSame( $before, [ $this->savedOptions(), $this->logContents() ] );
+		$this->assertCount( 0, $this->portalRequests );
+		$this->assertCount( 0, $this->importedPosts() );
+	}
+
+	private function savedOptions() {
+		return array_filter( wp_load_alloptions( true ), function ( $name ) {
+			return 0 === strpos( $name, 'ttt_' );
+		}, ARRAY_FILTER_USE_KEY );
 	}
 
 	/* ---------------------------------------------------------------- settings & log */
@@ -195,10 +232,49 @@ class Test_Dashboard extends TTT_TestCase {
 		// Dashboard::init() uses require_once, so the full page renders only once per test run.
 		$apiKey = get_option( 'ttt_api_key_blog_post' );
 		ob_start();
-		include tttc_get_plugin_dir() . 'admin/partials/dashboard/api.php';
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/api.php';
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( 'Inactive', $html );
 		$this->assertStringContainsString( '<b>Last check:</b> ' . esc_html( $this->verbage( 'domain', 'error' )['msg'] ), $html );
+	}
+
+	public function test_import_tab_shows_saved_times_exactly_as_saved_in_site_time() {
+		update_option( 'timezone_string', 'America/New_York' );
+		$lastChecked      = '2026/07/04 21:05:09';
+		$lastDownload     = '2026/12/25 00:30:00';
+		$nextScheduleCron = '';
+
+		ob_start();
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( '<span class="last-check">04 July 2026 09:05 PM</span>', $html );
+		$this->assertStringContainsString( '<span class="last-success-import">25 December 2026 12:30 AM</span>', $html );
+
+		$lastChecked = $lastDownload = false;
+		ob_start();
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( '<span class="last-check"></span>', $html );
+		$this->assertStringContainsString( '<span class="last-success-import"></span>', $html );
+	}
+
+	public function test_settings_tab_shows_author_names_untranslated_and_escaped() {
+		add_filter( 'gettext', function ( $translated, $text ) {
+			return 'Editor' === $text ? 'TRANSLATED' : $translated;
+		}, 10, 2 );
+		$publishPosts  = 'manual';
+		$defaultAuthor = 1;
+		$users         = [ (object) [ 'ID' => 1, 'display_name' => 'Editor' ], (object) [ 'ID' => 2, 'display_name' => 'A <b>B</b>' ] ];
+
+		ob_start();
+		include the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'Editor', $html );
+		$this->assertStringNotContainsString( 'TRANSLATED', $html );
+		$this->assertStringContainsString( 'A &lt;b&gt;B&lt;/b&gt;', $html );
 	}
 }

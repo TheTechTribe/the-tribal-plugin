@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
 <div class="alert alert-<?php echo esc_attr($args['alert']); ?><?php echo $args['close'] ? ' alert-dismissible fade show' : ''; ?>" role="alert">
 
 <?php if($args['msg-header'] != '') : ?>

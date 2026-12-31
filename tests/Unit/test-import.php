@@ -152,9 +152,9 @@ class Test_Import extends TTT_TestCase {
 		} else {
 			$this->assertSame( $expected, $result['msg-header'] );
 		}
-		$this->assertSame( $keyStaysActive, tttIsKeyActive(), $keyStaysActive ? 'Key must stay active' : 'Key must be marked inactive' );
+		$this->assertSame( $keyStaysActive, the_tribal_plugin_is_key_active(), $keyStaysActive ? 'Key must stay active' : 'Key must be marked inactive' );
 		if ( ! $keyStaysActive ) {
-			$this->assertSame( $result['msg'], tttLastVerifyError(), 'The reason must be stored for the "Inactive" status' );
+			$this->assertSame( $result['msg'], the_tribal_plugin_last_verify_error(), 'The reason must be stored for the "Inactive" status' );
 		}
 		$this->assertNotEmpty( get_option( 'ttt_client_last_checked' ), 'Last check must be recorded even on errors' );
 	}
@@ -256,7 +256,8 @@ class Test_Import extends TTT_TestCase {
 			$this->runImport();
 
 			$saved = get_posts( [ 'title' => "Embed via $who", 'post_status' => 'any' ] )[0]->post_content;
-			$this->assertStringContainsString( '<iframe src="https://www.youtube.com/embed/abc123"', $saved, "Embeds must be kept ($who)" );
+			// WordPress 7.2+ sorts the attributes, so src is not always the first one.
+			$this->assertMatchesRegularExpression( '~<iframe\s(?:[^>]*\s)?src="https://www\.youtube\.com/embed/abc123"~', $saved, "Embeds must be kept ($who)" );
 			$this->assertStringNotContainsString( '<script', $saved, "Scripts must be removed ($who)" );
 		}
 	}

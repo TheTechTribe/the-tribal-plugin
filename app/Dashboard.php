@@ -73,7 +73,7 @@ class Dashboard
             'action' => 'r',
         ]);
 
-		$nextScheduleCron = tttGetNextCronTimeDate();
+		$nextScheduleCron = the_tribal_plugin_get_next_cron_time_date();
 		if( ! $nextScheduleCron ) {
 			Logger::get_instance()->warning('Daily import cron (ttt_user_cron_hook) is not scheduled');
 		}
@@ -82,11 +82,11 @@ class Dashboard
 
 		$users = get_users();
 
-        $template = tttc_get_plugin_dir() . 'admin/partials/dashboard/main.php';
-		$partTemplateApi = tttc_get_plugin_dir() . 'admin/partials/dashboard/api.php';
-		$partTemplateSettings = tttc_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
-		$partTemplateImport = tttc_get_plugin_dir() . 'admin/partials/dashboard/import.php';
-		$partTemplateLogs = tttc_get_plugin_dir() . 'admin/partials/dashboard/logs.php';
+        $template = the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/main.php';
+		$partTemplateApi = the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/api.php';
+		$partTemplateSettings = the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/settings.php';
+		$partTemplateImport = the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/import.php';
+		$partTemplateLogs = the_tribal_plugin_get_plugin_dir() . 'admin/partials/dashboard/logs.php';
 
         if ( is_file( $template ) ) {
             require_once $template;
@@ -95,16 +95,16 @@ class Dashboard
     
 	public function update()
 	{
-		if( $_POST )
+		if( $_POST ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checks that a form was sent; check_admin_referer() below runs before any value is read.
 		{
 			// check_admin_referer() already stops the page itself when the check fails, so this never runs.
 			//dead code, to be removed in future update
 			if ( ! check_admin_referer( 'ttt_client_update_plugin' ) ) {
-				wp_die( __( 'This page has been open for a while. Please go back, reload the page and try again.', 'the-tech-tribe' ) );
+				wp_die( esc_html__( 'This page has been open for a while. Please go back, reload the page and try again.', 'the-tech-tribe' ) );
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_die( __( 'Only a site administrator can change these settings. Please ask an administrator to do this for you.', 'the-tech-tribe' ) );
+				wp_die( esc_html__( 'Only a site administrator can change these settings. Please ask an administrator to do this for you.', 'the-tech-tribe' ) );
 			}
 
 			Logger::get_instance()->captureFatalErrors();
@@ -113,7 +113,7 @@ class Dashboard
 				'user_id' => get_current_user_id(),
 			]);
 
-			$generalErrorVerbage = tttThrowGeneralErrorMsg();
+			$generalErrorVerbage = the_tribal_plugin_throw_general_error_msg();
 
 			$arrReturnMsg = [
 				'code' => 'error',
@@ -166,11 +166,11 @@ class Dashboard
 
 	private function forceImport($request)
 	{
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_force_import' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_force_import' ){
 			$arrReturnMsg['action'] = true;
 
 			Logger::get_instance()->info('Import triggered manually (form)', ['user_id' => get_current_user_id()]);
-			tttImportJobVia('Manual Import');
+			the_tribal_plugin_import_job_via('Manual Import');
 
 			$ret = \TheTribalPlugin\ImportPost::get_instance()->import();
 			
@@ -220,7 +220,7 @@ class Dashboard
 	private function updateSync($request)
 	{
 		
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_update_dashboard_user' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_update_dashboard_user' ){
 			$arrReturnMsg['action'] = true;
 			if(
 				isset($request['ttt_publish_post'])
@@ -263,14 +263,14 @@ class Dashboard
 
 	private function updateAPIKey($request)
 	{
-		if( $_POST && isset($request['action']) && $request['action'] == 'ttt_activate_key' ){
+		if( isset($request['action']) && $request['action'] == 'ttt_activate_key' ){
 			$arrReturnMsg['action'] = true;
 
 			if( ! isset($request['ttt_api_key']) || trim($request['ttt_api_key']) === '' ) {
-				$apiVerbage = tttGetAPIVerbage();
+				$apiVerbage = the_tribal_plugin_get_api_verbage();
 
 				Logger::get_instance()->warning('API key activation skipped: the API key box was empty', [
-					'key_active' => tttIsKeyActive(),
+					'key_active' => the_tribal_plugin_is_key_active(),
 					'user_id'    => get_current_user_id(),
 				]);
 
@@ -288,13 +288,13 @@ class Dashboard
 				&& !empty(trim($request['ttt_api_key']))
 			){
 				$apiKey	= sanitize_text_field($request['ttt_api_key']);
-				$apiVerbage = tttGetAPIVerbage();
+				$apiVerbage = the_tribal_plugin_get_api_verbage();
 
 				Logger::get_instance()->addSecret($apiKey);
 				Logger::get_instance()->info('API key activation attempt', [
 					'user_api_key'   => $apiKey,
 					'domain'         => site_url(),
-					'key_was_active' => tttIsKeyActive(),
+					'key_was_active' => the_tribal_plugin_is_key_active(),
 					'user_id'        => get_current_user_id(),
 				]);
 
@@ -324,7 +324,7 @@ class Dashboard
 					$returnMsgHeader = $apiVerbage['success']['header'];
 					$returnMsg = $apiVerbage['success']['msg'];
 
-					tttSetKeyActive(1);
+					the_tribal_plugin_set_key_active(1);
 				} else {
 					$portalError = APIPortal::get_instance()->errorMessage($ret);
 					$returnCode = 'error';
@@ -332,7 +332,7 @@ class Dashboard
 					$returnMsg = $portalError['msg'];
 
 					// A key that could not be verified (for any reason) is not active.
-					tttSetKeyActive(0);
+					the_tribal_plugin_set_key_active(0);
 				}
 
 				$arrReturnMsg = [
@@ -344,18 +344,18 @@ class Dashboard
 				];
 
 				Logger::get_instance()->log(
-					tttIsKeyActive() ? 'info' : 'error',
+					the_tribal_plugin_is_key_active() ? 'info' : 'error',
 					'API key activation result',
 					[
 						'http_code'   => $ret['status'],
 						'portal_code' => $ret['code'],
 						'msg_header'  => $returnMsgHeader,
 						'msg'         => $returnMsg,
-						'key_active'  => tttIsKeyActive(),
+						'key_active'  => the_tribal_plugin_is_key_active(),
 					]
 				);
 
-				tttVerifyChecked($returnCode, $returnMsg);
+				the_tribal_plugin_verify_checked($returnCode, $returnMsg);
 
 				return $arrReturnMsg;
 			}

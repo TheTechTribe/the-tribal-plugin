@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
 <div class="wrap">
     <div class="bootstrap-iso">
         <h1>The Tech Tribe</h1>
@@ -15,7 +16,7 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="api-key-tab" data-bs-toggle="tab" data-bs-target="#api-key" type="button" role="tab" aria-controls="home" aria-selected="true">API Key</button>
                 </li>
-                <?php if(tttIsKeyActive()) : ?>
+                <?php if(the_tribal_plugin_is_key_active()) : ?>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link " id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab" aria-controls="home" aria-selected="true">Settings</button>
                     </li>
@@ -38,7 +39,7 @@
                         ?>
                     </div>
                 </div>
-                <?php if(tttIsKeyActive()) : ?>
+                <?php if(the_tribal_plugin_is_key_active()) : ?>
                     <div class="tab-pane fadex " id="settings" role="tabpanel" aria-labelledby="settings-tab">
                         <div class="wrap">
                             <?php 

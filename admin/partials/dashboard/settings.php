@@ -1,4 +1,5 @@
-<form action="<?php echo admin_url('admin.php?page=the-tribal-plugin#settings');?>" method="post" class="dashboard-form">
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
+<form action="<?php echo esc_url( admin_url( 'admin.php?page=the-tribal-plugin#settings' ) );?>" method="post" class="dashboard-form">
     <div class="mb-3">
         <label class="form-label">Auto or manual publishing of posts?</label>
         <select class="form-select" aria-label="Default select example" name="ttt_publish_post">
@@ -26,9 +27,9 @@
     <div class="mb-3">
         <label class="form-label">Select default author</label>
         <select class="form-select" aria-label="Default select author" name="ttt_post_author">
-            <?php foreach($users as $user) : ?>
-                <option value="<?php echo esc_attr($user->ID);?>" <?php echo ($defaultAuthor == $user->ID) ? 'selected':'';?>>
-                    <?php esc_html_e($user->display_name);?>
+            <?php foreach($users as $the_tribal_plugin_user) : ?>
+                <option value="<?php echo esc_attr($the_tribal_plugin_user->ID);?>" <?php echo ($defaultAuthor == $the_tribal_plugin_user->ID) ? 'selected':'';?>>
+                    <?php echo esc_html( $the_tribal_plugin_user->display_name );?>
                 </option>
             <?php endforeach; ?>
         </select>

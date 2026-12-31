@@ -95,7 +95,7 @@ class APIPortal
 			$result = [
 				'ok'     => false,
 				'status' => 0,
-				'code'   => ttt_str_contains( $errorMsg, 'cURL error 28' ) ? 'timeout' : 'network',
+				'code'   => the_tribal_plugin_str_contains( $errorMsg, 'cURL error 28' ) ? 'timeout' : 'network',
 				'msg'    => $errorMsg,
 				'data'   => [],
 			];
