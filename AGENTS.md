@@ -9,7 +9,7 @@
 - Live sites store `ttt_*` options and the `ttt_user_cron_hook` event: never rename without a migration.
 
 # Git
-- Public repo: no keys, customer details or unfixed security problems.
+- No keys, customer details or unfixed security problems in commits or PRs.
 - Ask before every commit and push.
 - Branch: `fix/TTT-123-short-goal`. Task ID in commits and PR titles.
 - PRs: follow `.agents/skills/create-pr/SKILL.md`.

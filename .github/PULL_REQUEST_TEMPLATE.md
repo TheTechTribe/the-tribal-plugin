@@ -1,5 +1,5 @@
 <!-- Write in tight, economical prose with high information density. Cut filler, hedging, and throat-clearing, but preserve smooth transitions, active verbs, and parallel structure.
-This repository is public: leave out keys, customer details and any security problem that is not fixed yet. -->
+Leave out keys, customer details and any security problem that is not fixed yet. -->
 
 ### Related Issues
 
